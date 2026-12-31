@@ -1,0 +1,10 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Беру. Список покупок</title>
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f6f5eb"><link rel="icon" href="tomato.svg"><link rel="stylesheet" href="style.css">
+<header><b>Беру<span>.</span></b><button id="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 7h14v14H5zM8 3h8M8 12h8M8 16h5"/></svg>Мои списки</button></header>
+<main><aside><div class="poster"><img src="tomato.svg" alt=""><span id="status"></span><b id="num"></b>
+<div id="info" aria-live="polite"></div><progress></progress></div>
+<button class="secondary" id="new"><span>＋</span> Вставить список</button>
+</aside><section><div class="line heading"><h1></h1><button id="share" aria-label="Поделиться списком"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></svg>Поделиться</button></div><div id="sync" role="status"></div><nav><button class="on">Купить</button><button>В корзине</button><button aria-label="Добавить товар">＋</button></nav>
+<div id="jump"></div><div id="rows"></div><footer><i></i>БЕРУ • <span></span></footer></section></main>
+<dialog></dialog><div id="toast" hidden></div>
+<script src="data.js"></script><script src="app.js"></script><script src="family.js"></script></html>
