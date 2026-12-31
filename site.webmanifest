@@ -1,0 +1,23 @@
+{
+  "name": "Беру — список покупок",
+  "short_name": "Беру",
+  "lang": "ru",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1efe2",
+  "theme_color": "#f1efe2",
+  "icons": [
+    {
+      "src": "./icons/beru-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "./icons/beru-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
