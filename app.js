@@ -23,24 +23,24 @@ $('#jump').innerHTML=headings.map((h,i)=>{
  return headings.length<2?'':'<button data-to="'+h.id+'">'+short[+h.id.slice(3)]+'</button>'
 }).join('')
 $('footer span').textContent=String(n).padStart(2,'0')+' / '+String(total).padStart(2,'0')
-sharingState();save()}
+storefront(total,n,headings);sharingState();save()}
 function popup(title,html){
 toast.hidden=true
 modal.innerHTML='<div class="line"><h2>'+title+'</h2><button id="close" aria-label="Закрыть">✕</button></div>'+html
 modal.querySelectorAll('button').forEach(b=>{if(!b.closest('form'))b.type='button'});$('#close').onclick=()=>modal.close()
 if(!modal.open)modal.showModal()
 modal.scrollTop=0}
-function refresh(){modal.close();toast.hidden=true;cart=false;render();window.scrollTo(0,0)}
+function refresh(){drafting=false;modal.close();toast.hidden=true;cart=false;render();window.scrollTo(0,0)}
 function undo(msg,fn){
 clearTimeout(timer);toast.innerHTML=msg+' <button>Отменить</button>';toast.hidden=false
 $('#toast button').onclick=()=>{fn();toast.hidden=true;render()}
 timer=setTimeout(()=>toast.hidden=true,4000)}
 const motion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches
-$('#jump').onclick=e=>{let target=e.target.dataset.to;if(target)$('#'+target).scrollIntoView({behavior:motion()?'smooth':'instant'})}
+$('#jump').onclick=e=>{if(e.target.id==='depart')return chooseDepartment();let target=e.target.dataset.to;if(target)$('#'+target).scrollIntoView({behavior:motion()?'smooth':'instant'})}
 $('#rows').onclick=e=>{
 let b=e.target.closest('button');if(!b)return
 if(b.dataset.edit!=null)return edit(+b.dataset.edit)
-let x=current()[+b.dataset.item];x.done=!x.done
+if(!b.hasAttribute('data-item'))return;let x=current()[+b.dataset.item];const before=x.done;x.done=!before
 const next=b.parentElement.nextElementSibling?.querySelector('[data-item]'),y=next?.getBoundingClientRect().top
 render()
 if(motion()){
@@ -49,7 +49,7 @@ if(motion()){
  $('.poster img').animate([{transform:'none'},{transform:'translateY(-5px) rotate(4deg)'},{transform:'none'}],{duration:320})
  $('#num').animate([{opacity:.55},{opacity:1}],{duration:200})
 }
-undo(x.done?'В корзине':'Вернули в список',()=>{let found=current().find(v=>v.id===x.id);if(found)found.done=!x.done})}
+undo(x.done?'В корзине':'Вернули в список',()=>{let found=current().find(v=>v.id===x.id);if(found)found.done=before})}
 tabs.forEach((t,i)=>t.onclick=()=>{if(i===2)return edit();cart=!!i;render();if($('nav').getBoundingClientRect().top<=1)$('h1').scrollIntoView()})
 function edit(i){
 let x=current()[i]||{name:'',qty:'',cat:12,done:false}
@@ -59,29 +59,10 @@ Object.assign(x,{name,qty:$('#qty').value.trim(),cat:cat<0?category(name):cat})
 if(i==null){current().unshift(x);cart=false}
 modal.close();render();if(i==null)document.querySelector('[data-item="0"]').scrollIntoView({block:'center'})}
 if(i!=null)$('.danger').onclick=()=>{let arr=current();arr.splice(i,1);modal.close();render();undo('Товар удалён',()=>current().splice(i,0,x))}}
-function paste(raw='',title='',preview=false){
-popup(preview?'Проверь список':'Новый список','<p>'+(preview?'Одна строка — один товар. Раздели или объедини строки, если нужно.':'Вставь текст из сообщения. Можно через запятую или с новой строки.')+'</p><input aria-label="Название списка" id="title" placeholder="Название списка" maxlength="60"><textarea aria-label="Товары" placeholder="Молоко 1 л, яйца 10 шт.&#10;Яблоки 2 кг"></textarea><button class="primary"></button><button id="back">'+(preview?'← К исходному тексту':'Попробовать пример')+'</button>')
-const area=$('textarea'),field=$('#title'),go=$('.primary')
-field.value=title;area.value=preview?lines(raw).join('\n'):raw
-const get=()=>area.value.split('\n').map(x=>x.trim()).filter(Boolean)
-if(preview){
- const summary=document.createElement('p')
- area.after(summary)
- summary.id='summary'
-}
-area.oninput=()=>{
- if(preview){
- const result=get().map(parse),unknown=result.filter(x=>x.cat===12).length
- $('#summary').textContent='Отделов: '+new Set(result.map(x=>x.cat)).size+(unknown?' · В «Другое»: '+unknown:'')+' · Количество указано у '+result.filter(x=>x.qty).length+' из '+result.length
- }
- go.disabled=!area.value.trim();go.textContent=preview?'Создать список · '+get().length:'Разобрать список';go.style.opacity=go.disabled?.5:1};area.oninput()
-$('#back').onclick=()=>preview?paste(raw,field.value):paste('Яблоки 1 кг, груши 3 шт, хлеб\nМолоко 1 л\nРис, огурцы, помидоры, базилик',field.value,true)
-go.onclick=()=>{if(!preview)return paste(area.value,field.value,true)
-if(!current().length&&!lists[0].room&&lists.length===1)lists.pop();lists.unshift({title:field.value.trim()||'Покупки №'+(lists.length+1),items:get().map(parse)});refresh()}}
-$('#new').onclick=()=>paste()
+$('#new').onclick=()=>startDraft()
 $('#library').onclick=()=>{
 popup('Мои списки','<p>Личные списки остаются в этом браузере. Общие обновляются при открытии.</p>'+lists.map((l,i)=>'<div class="line"><button class="saved" data-open="'+i+'">'+esc(l.title)+'<br><small class="muted">'+(l.room?'Общий · ':'')+(i?'':'Открыт · ')+'Осталось '+l.items.filter(x=>!x.done).length+' из '+l.items.length+'</small></button>'+(lists.length>1?'<button data-del="'+i+'" aria-label="Удалить список">✕</button>':'')+'</div>').join('')+'<button class="secondary">＋ Новый список</button><button id="again">Снять галочки в текущем списке</button>')
-modal.querySelector('.secondary').onclick=()=>paste()
+modal.querySelector('.secondary').onclick=()=>startDraft()
 modal.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{lists.unshift(...lists.splice(+b.dataset.open,1));refresh()})
 modal.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{let i=+b.dataset.del;if(confirm(lists[i].room?'Убрать общий список только с этого устройства? Другие сохранят доступ.':'Удалить «'+lists[i].title+'»?')){lists.splice(i,1);refresh()}})
 $('#again').onclick=()=>{if(confirm('Снять все отметки в «'+lists[0].title+'»?')){current().forEach(x=>x.done=false);refresh()}}}

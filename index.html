@@ -1,10 +1,22 @@
 <!doctype html><html lang="ru"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Беру. Список покупок</title>
-<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f6f5eb"><link rel="icon" href="tomato.svg"><link rel="stylesheet" href="style.css">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#f6f5eb"><link rel="icon" href="tomato.svg"><link rel="stylesheet" href="style.css?v=6">
 <header><b>Беру<span>.</span></b><button id="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 7h14v14H5zM8 3h8M8 12h8M8 16h5"/></svg>Мои списки</button></header>
-<main><aside><div class="poster"><img src="tomato.svg" alt=""><span id="status"></span><b id="num"></b>
+<div id="start" hidden>
+<div class="window"><div class="marquee"></div>
+<div class="hello">Что берём<span>?</span></div>
+<div class="scene"><img src="market.svg" alt=""><img class="runner" src="tomato.svg" alt=""></div></div>
+<div class="counter"><div class="pad">
+<div class="caption"><i></i> НОВЫЙ СПИСОК</div>
+<h2>Список покупок</h2><p>Скопируй сообщение целиком. Разложим товары по отделам.</p>
+<textarea id="raw" aria-label="Товары для покупки" placeholder="Молоко 1 л, сыр, багет&#10;Яблоки 2 кг&#10;Оливковое масло"></textarea>
+<div class="tools"><button id="clip">Вставить из буфера</button><button id="sample">Пример</button></div>
+<button id="begin" class="primary">Разобрать список <span>→</span></button>
+<button id="return" hidden>← К текущему списку</button><button id="single">＋ Добавить по одному</button>
+</div></div></div>
+<main hidden><aside><div class="poster"><img src="tomato.svg" alt=""><span id="status"></span><b id="num"></b>
 <div id="info" aria-live="polite"></div><progress></progress></div>
 <button class="secondary" id="new"><span>＋</span> Вставить список</button>
 </aside><section><div class="line heading"><h1></h1><button id="share" aria-label="Поделиться списком"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></svg>Поделиться</button></div><div id="sync" role="status"></div><nav><button class="on">Купить</button><button>В корзине</button><button aria-label="Добавить товар">＋</button></nav>
 <div id="jump"></div><div id="rows"></div><footer><i></i>БЕРУ • <span></span></footer></section></main>
 <dialog></dialog><div id="toast" hidden></div>
-<script src="data.js"></script><script src="app.js"></script><script src="family.js"></script></html>
+<script src="data.js?v=6"></script><script src="app.js?v=6"></script><script src="shop.js"></script><script src="family.js?v=6"></script></html>
